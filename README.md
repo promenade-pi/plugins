@@ -49,6 +49,7 @@ in SQL, mine in Rust, and render in a view.
 - **[Alpha Miner (Classic)](alpha-miner-rs/)** `wasm` — van der Aalst's original 2004 discovery algorithm — the textbook starting point for process discovery, kept here mainly for teaching its own…
 - **[Directly-Follows Graph (Rust)](dfg-rs/)** `wasm` — Discovers a directly-follows graph from an event log: for every pair of activities that ever occur back-to-back within a case, the number of times it…
 - **[Local Process Models](lpm-rs/)** `wasm` `sql` `pyodide` — Discovers Local Process Models: small, frequently-recurring Petri-net fragments over a subset of a log's activities, each possibly firing several…
+- **[Evolutionary Tree Miner](etm-rs/)** `wasm` — Breeds a population of process trees and scores each on replay fitness, precision, generalization and simplicity, with the weights left to you
 
 ### Object-centric discovery
 
@@ -80,6 +81,8 @@ in SQL, mine in Rust, and render in a view.
 - **[Event Log Transformations](event-log-transformations/)** `pyodide` — Compares two object-centric event logs
 - **[OCEL Builder](ocel-builder/)** `view` — Writes an OCEL 2.0 log by hand, schema first, and edits existing ones
 - **[Object-Centric OLAP](ocel-olap/)** `sql` — The four multi-dimensional operations on an object-centric event log: drill down and roll up along the object-type dimension, unfold and fold along…
+- **[Trace Clustering](trace-clustering-rs/)** `wasm` — Groups the cases of a log by how they behave — what they do, in what order, by whom, and how long they take — so each group can be mined on its own
+- **[Feature Extraction](feature-extraction/)** `pyodide` — Turns a log into a table a model can learn from: one row per case, per prefix or per object, with targets and a train/test split
 - **[Petri Net Editor](net-editor/)** `view` — Draw a Petri net or an object-centric Petri net by hand, or open an existing one and edit it
 
 ### Organizational mining
