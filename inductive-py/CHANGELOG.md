@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4
+
+User-facing text switched to American spelling — "colour" to "color",
+"behaviour" to "behavior", "visualisation" to "visualization" and the like.
+The edits were made some time ago but never packaged, so the published copy
+still carried the British forms. No behaviour change, and no code touched.
+
 ## 0.2.3 — 2026-08-17
 
 - Both actions now carry a `description` and agent notes (`whenToUse`,

@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.playout",
   "name": "Play-out",
-  "version": "0.1.0",
-  "author": "István Koren",
+  "version": "0.1.1",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "Simulates an accepting Petri net into a real event log — the inverse of discovery. Cases arrive as a Poisson process and activities take service time, so concurrent branches genuinely overlap rather than being interleaved after the fact; a seed makes the whole log reproducible. Either a sample of the process in operation, or every distinct trace the model can produce. The result is an ordinary event log: every miner, view and conformance checker in the workspace reads it, which is what makes a model testable and a miner benchmarkable against a process whose ground truth is known.",
   "runtime": "wasm",
@@ -174,10 +174,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

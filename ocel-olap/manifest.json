@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.ocel-olap",
   "name": "Object-Centric OLAP",
-  "version": "0.1.0",
-  "author": "István Koren",
+  "version": "0.1.1",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "The four multi-dimensional operations on an object-centric event log: drill down and roll up along the object-type dimension, unfold and fold along the event-type dimension. Each produces a new OCEL — the same log seen at a different granularity — so every discovery, view and metric in the workspace can be run again on it and the two compared. This is how an object-centric log is analysed the way a cube is: not by filtering it down, but by changing what counts as a type.",
   "runtime": "relational",
@@ -237,10 +237,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

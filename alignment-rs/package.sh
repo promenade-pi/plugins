@@ -11,7 +11,12 @@ cd "$(dirname "$0")"
 # The algorithms here are the whole plugin, and both are easy to break in
 # ways nothing downstream would notice — a replay that quietly scores 1.0.
 # `set -e` above makes this a gate: a failing test stops the package.
-cargo test --quiet
+#
+# `--workspace`, not a bare `cargo test`: the algorithms and their 23 tests
+# live in `crates/alignment-core` since 0.4.0, and a bare run tests only the
+# root package — which is now the wasm boundary and has no tests at all. A
+# gate that runs zero tests passes every time.
+cargo test --workspace --quiet
 
 wasm-pack build --target web --out-dir pkg --release
 

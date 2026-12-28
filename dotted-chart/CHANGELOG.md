@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.6
+
+User-facing text switched to American spelling — "colour" to "color",
+"behaviour" to "behavior", "visualisation" to "visualization" and the like.
+The edits were made some time ago but never packaged, so the published copy
+still carried the British forms. No behaviour change, and no code touched.
+
 ## 0.6.5
 
 Changelog starts here; versions before 0.6.5 were not individually tracked.

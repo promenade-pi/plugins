@@ -1,0 +1,9 @@
+[package]
+name = "alignment-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Alignments and token-based replay over an accepting Petri net, independent of any host"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,269 @@
+{
+  "manifestVersion": 1,
+  "id": "run.promenade.trace-clustering",
+  "name": "Trace Clustering",
+  "version": "0.1.1",
+  "author": "Promenade Team",
+  "license": "MIT",
+  "description": "A model of a log that contains three different ways of working is a model of none of them. Trace clustering groups the cases by how they behave — by what they do, in what order, by whom, and how long they take — so each group can be mined on its own. Every group can be turned into a log of its own from the Clusters panel, without copying a single event.",
+  "runtime": "wasm",
+  "entry": "promenade_trace_clustering.js",
+  "wasm": "promenade_trace_clustering_bg.wasm",
+  "artifactTypes": [
+    {
+      "id": "TraceClustering",
+      "label": "Trace Clustering",
+      "shortLabel": "CLUST",
+      "family": "result"
+    }
+  ],
+  "actions": [
+    {
+      "id": "run.promenade.trace-clustering.cluster",
+      "label": "Cluster the cases",
+      "description": "Turns every case into a profile — how often it does each activity, which activities follow which, who worked on it, how long it took — and joins the closest profiles over and over into a tree. Cutting that tree at any number of clusters is instant, and the silhouette says where cutting it found something.",
+      "memory": "high",
+      "agent": {
+        "whenToUse": "When a discovered model is a spaghetti of alternatives, or when you suspect a log holds several distinct ways of working — several products, regions, or a happy path and its exceptions — and want each mined separately.",
+        "notFor": "Splitting a log by something you already know, such as a case attribute. Filter it instead: clustering is for the grouping you cannot name in advance.",
+        "examples": [
+          "the defaults, and read the silhouette curve before trusting the number of clusters",
+          "the performance profile on, to separate the cases that took a week from the ones that took an hour"
+        ]
+      },
+      "kernel": {
+        "class": "ClusterScan",
+        "abi": "scan-finalize/1",
+        "scan": {
+          "order": "timestamp",
+          "resource": true
+        }
+      },
+      "inputs": [
+        {
+          "name": "log",
+          "type": "TraditionalEventLog",
+          "required": true,
+          "label": "a Traditional Event Log"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clustering",
+          "type": "TraceClustering"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "clusters": {
+            "type": "integer",
+            "title": "Number of clusters",
+            "description": "0 lets the silhouette choose: the cut where cases sit most comfortably in their own group. The tree is built once, so moving this only re-cuts it — the Clusters panel answers immediately however large the log.",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 30,
+            "primary": true,
+            "cheap": true
+          },
+          "activityProfile": {
+            "type": "boolean",
+            "title": "What was done",
+            "description": "How often the case does each activity. The perspective every log can supply, and the one that separates cases doing different work.",
+            "default": true,
+            "cheap": true
+          },
+          "transitionProfile": {
+            "type": "boolean",
+            "title": "In what order",
+            "description": "How often each activity directly follows each other one. Without it, a case and the same case run backwards are the same profile.",
+            "default": true,
+            "cheap": true
+          },
+          "performanceProfile": {
+            "type": "boolean",
+            "title": "How long it took",
+            "description": "Case duration, number of events and mean time between events. Unlike the others this perspective is about magnitude, so a case that took a day and one that took a minute stay apart even when they did exactly the same things.",
+            "default": false,
+            "cheap": true
+          },
+          "resourceProfile": {
+            "type": "boolean",
+            "title": "Who did it",
+            "description": "How often each resource acts in the case. Needs a resource column; on a log without one it contributes nothing.",
+            "default": false,
+            "cheap": true
+          },
+          "metric": {
+            "type": "string",
+            "title": "What “different” means",
+            "description": "Euclidean compares the counts; cosine compares only their proportions, so a long case and a short one doing the same work are the same; Jaccard and Hamming forget counts entirely and compare which features occurred at all.",
+            "enum": [
+              "euclidean",
+              "cosine",
+              "jaccard",
+              "hamming"
+            ],
+            "enumLabels": [
+              "Euclidean — how far apart the counts are",
+              "Cosine — the same work in the same proportions",
+              "Jaccard — the share of features not shared",
+              "Hamming — how many features disagree"
+            ],
+            "default": "euclidean",
+            "cheap": true
+          },
+          "linkage": {
+            "type": "string",
+            "title": "How clusters are joined",
+            "description": "Which two clusters count as closest. Ward joins the pair that adds least spread and gives clusters of comparable size; average is the usual compromise; complete resists stragglers; single will chain two groups together through one case that lies between them.",
+            "enum": [
+              "ward",
+              "average",
+              "complete",
+              "single"
+            ],
+            "enumLabels": [
+              "Ward — least added spread",
+              "Average — the mean over member pairs",
+              "Complete — the furthest members decide",
+              "Single — the nearest members decide"
+            ],
+            "default": "ward",
+            "cheap": true
+          },
+          "maxClusters": {
+            "type": "integer",
+            "title": "Cuts to score",
+            "description": "How far up the silhouette curve goes. Scoring every cut costs one pass, not one pass each, so this is cheap — but a curve of fifty points is not a curve anyone reads.",
+            "default": 12,
+            "minimum": 2,
+            "maximum": 50,
+            "cheap": true
+          },
+          "maxPoints": {
+            "type": "integer",
+            "title": "Profiles in the tree",
+            "description": "Cases with the same profile are one point, and the most common points build the tree; the rest join the cluster they are nearest to and are reported as such. The distance matrix grows with the square of this — 6000 points is 72 MB.",
+            "default": 3000,
+            "minimum": 50,
+            "maximum": 6000,
+            "cheap": true
+          },
+          "maxActivities": {
+            "type": "integer",
+            "title": "Activity limit",
+            "description": "Keeps only the most frequent activities. Rarely worth lowering: a transition dimension exists only for a pair the log actually contains, so the profile grows with the log's behaviour rather than with this.",
+            "default": 128,
+            "minimum": 2,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "clusters"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "run.promenade.trace-clustering.clusters",
+      "label": "Clusters",
+      "kind": "sandboxed",
+      "entry": "view/clusters.js",
+      "appliesTo": [
+        "TraceClustering"
+      ],
+      "primary": true,
+      "derivesLogs": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string",
+            "title": "Order",
+            "enum": [
+              "size",
+              "silhouette",
+              "duration"
+            ],
+            "enumLabels": [
+              "Biggest first",
+              "Most distinct first",
+              "Slowest first"
+            ],
+            "default": "size",
+            "cheap": true
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "run.promenade.trace-clustering.tree",
+      "label": "Merge tree",
+      "kind": "sandboxed",
+      "entry": "view/tree.js",
+      "appliesTo": [
+        "TraceClustering"
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "string",
+            "title": "Heights",
+            "enum": [
+              "linear",
+              "rank"
+            ],
+            "enumLabels": [
+              "As measured",
+              "Evenly spaced"
+            ],
+            "default": "linear",
+            "cheap": true
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "consumes": [
+    "TraditionalEventLog",
+    "TraceClustering"
+  ],
+  "recommends": [
+    "run.promenade.split-miner",
+    "org.promenade.variant-metro"
+  ],
+  "authors": [
+    {
+      "name": "Promenade Team"
+    }
+  ],
+  "citation": {
+    "text": "Song, M., Günther, C.W. and van der Aalst, W.M.P. (2008). Trace clustering in process mining. In: BPM 2008 International Workshops, LNBIP 17, pp. 109–120. Springer. The silhouette is Rousseeuw, P.J. (1987), J. Comput. Appl. Math. 20, 53–65; the nearest-neighbour chain algorithm is Müllner, D. (2011), arXiv:1109.2378.",
+    "doi": "10.1007/978-3-642-00328-8_11",
+    "bibtex": "@inproceedings{song2008traceclustering,\n  title     = {Trace Clustering in Process Mining},\n  author    = {Song, Minseok and G{\\\"u}nther, Christian W. and van der Aalst, Wil M. P.},\n  booktitle = {Business Process Management Workshops (BPM 2008)},\n  series    = {LNBIP},\n  volume    = {17},\n  pages     = {109--120},\n  year      = {2009},\n  publisher = {Springer},\n  doi       = {10.1007/978-3-642-00328-8_11}\n}"
+  },
+  "keywords": [
+    "trace-clustering",
+    "profiles",
+    "hierarchical-clustering",
+    "silhouette",
+    "sublogs",
+    "rust"
+  ],
+  "readme": "README.md",
+  "docs": [
+    {
+      "path": "docs/method.md",
+      "title": "Profiles, distances and the tree"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Changelog"
+    }
+  ]
+}

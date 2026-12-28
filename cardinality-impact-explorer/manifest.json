@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.cardinality-impact-explorer",
   "name": "Cardinality Impact Explorer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "István Koren",
   "license": "MIT",
   "description": "Explores how an object-type cardinality scenario propagates into the variants, elapsed time and rework indicators of a downstream object lifecycle in an object-centric event log.",

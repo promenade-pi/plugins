@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.ocpn-pm4py",
   "name": "OCPN Discovery (pm4py)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Promenade Team",
   "license": "MIT",
   "description": "Discovers an Object-Centric Petri Net directly from an OCEL 2.0 log using pm4py's own object-centric discovery (pm4py.discover_oc_petri_net), run in Pyodide. Produces the same ObjectCentricPetriNet artifact run.promenade.ocpn (Rust) does, so it renders in either of the installed OCPN views — a second discovery backend to compare against the Rust one on the same log.",

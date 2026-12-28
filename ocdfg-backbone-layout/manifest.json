@@ -3,7 +3,7 @@
   "id": "run.promenade.ocdfg-backbone-layout",
   "name": "OC-DFG Backbone Layout (IP)",
   "version": "0.1.0",
-  "author": "Istv\u00e1n Koren",
+  "author": "István Koren",
   "license": "MIT",
   "description": "Lays out an Object-Centric Directly-Follows Graph with the backbone-based method of Lee, Song and van der Aalst: each object type gets its own vertical axis with its most frequent path drawn as a straight trunk, and node ranks come from an integer program that minimises upward edges instead of a heuristic. Solved in the browser by HiGHS through scipy.optimize.milp. Produces a positioned layout artifact, reports the layout-quality metrics both papers evaluate against, and can be switched back to the heuristic baseline for comparison.",
   "runtime": "pyodide",
@@ -71,7 +71,7 @@
           "rankMethod": {
             "type": "string",
             "title": "Rank assignment",
-            "description": "\"Integer program\" is the method under test: it minimises precedence violations and layout height together, and is what removes unnecessary upward edges. \"Heuristic\" is the comparison baseline \u2014 orient every arc, then longest-path layering \u2014 which is also used automatically on graphs too large for the program.",
+            "description": "\"Integer program\" is the method under test: it minimises precedence violations and layout height together, and is what removes unnecessary upward edges. \"Heuristic\" is the comparison baseline — orient every arc, then longest-path layering — which is also used automatically on graphs too large for the program.",
             "enum": [
               "ip",
               "heuristic"
@@ -92,7 +92,7 @@
           "rankEdgeWeight": {
             "type": "string",
             "title": "Arc importance",
-            "description": "What makes an activity pair worth keeping in flow order. \"Object types\" weighs a pair by how many types traverse it \u2014 the object-centric reading of a central transition. \"Frequency\" weighs it by how many objects did. \"Uniform\" treats every pair alike.",
+            "description": "What makes an activity pair worth keeping in flow order. \"Object types\" weighs a pair by how many types traverse it — the object-centric reading of a central transition. \"Frequency\" weighs it by how many objects did. \"Uniform\" treats every pair alike.",
             "enum": [
               "objectTypes",
               "frequency",
@@ -103,7 +103,7 @@
           "allowHorizontalEdges": {
             "type": "boolean",
             "title": "Allow horizontal edges",
-            "description": "Let a mutually dependent activity pair \u2014 one where both directions occur, so neither precedes the other \u2014 share a rank. This is the journal paper's second fix: it costs fewer ranks and fewer back edges, and reads the cycle correctly as unordered. Turning it off reproduces the older behaviour, where every arc must change rank.",
+            "description": "Let a mutually dependent activity pair — one where both directions occur, so neither precedes the other — share a rank. This is the journal paper's second fix: it costs fewer ranks and fewer back edges, and reads the cycle correctly as unordered. Turning it off reproduces the older behaviour, where every arc must change rank.",
             "default": true
           },
           "componentBalancing": {
@@ -271,7 +271,7 @@
   ],
   "authors": [
     {
-      "name": "Istv\u00e1n Koren",
+      "name": "István Koren",
       "email": "korenistvan@inf.elte.hu",
       "affiliation": "ELTE University Budapest, Data Science and Engineering",
       "orcid": "0000-0003-1350-6732"

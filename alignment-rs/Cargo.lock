@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "alignment-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -72,8 +79,9 @@ dependencies = [
 
 [[package]]
 name = "promenade-alignment"
-version = "0.1.0"
+version = "0.4.0"
 dependencies = [
+ "alignment-core",
  "serde",
  "serde-wasm-bindgen",
  "wasm-bindgen",

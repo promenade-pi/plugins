@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.process-tree-view",
   "name": "Process Tree View",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "author": "Promenade Team",
   "license": "MIT",
   "description": "Draws a process tree: operator nodes, activity leaves and silent steps, with the operator notation used by pm4py.",

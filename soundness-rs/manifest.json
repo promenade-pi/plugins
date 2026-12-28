@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.soundness",
   "name": "Soundness Checker",
-  "version": "0.1.0",
-  "author": "István Koren",
+  "version": "0.1.1",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "Verifies an accepting Petri net: is it a workflow net, and is it sound? Reports the three classical requirements — every case can still finish, finishes with nothing left over, and every transition can fire — plus boundedness, each decided exactly on the reachability graph and each failure carrying the firing sequence that demonstrates it. Discovery plugins produce nets; this is what says whether the net produced is one you can trust.",
   "runtime": "wasm",
@@ -77,10 +77,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

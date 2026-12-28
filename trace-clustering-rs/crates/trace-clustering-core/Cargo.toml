@@ -1,0 +1,9 @@
+[package]
+name = "trace-clustering-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Trace profiles, profile distances and agglomerative clustering, independent of any host"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

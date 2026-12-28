@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.declare",
   "name": "DECLARE",
-  "version": "0.1.1",
-  "author": "István Koren",
+  "version": "0.1.2",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "Declarative process mining: instead of a model you can walk through, a list of rules the process never broke — “every claim is eventually assessed”, “payment only happens after approval”, “these two never both occur”. This is the paradigm for flexible processes, where the imperative model is a spaghetti diagram that allows almost everything and explains nothing. Discovers a DECLARE model from a log, and checks any DECLARE model against any log, naming the cases that broke each rule.",
   "runtime": "wasm",
@@ -279,10 +279,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

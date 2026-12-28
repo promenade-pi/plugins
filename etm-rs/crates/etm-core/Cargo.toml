@@ -1,0 +1,23 @@
+[package]
+name = "etm-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "The Evolutionary Tree Miner's genetic search and its four quality dimensions, independent of any host"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# The three plugins whose crates this one is built out of. A candidate is a
+# process tree (tree-gen-core), scored by aligning the log against the net it
+# converts to (bpmn-core, alignment-core). None of the three knows about this
+# crate, which is what makes each of them an independent check on it.
+tree-gen-core = { path = "../../../tree-generator-rs/crates/tree-gen-core" }
+bpmn-core = { path = "../../../bpmn-rs/crates/bpmn-core" }
+alignment-core = { path = "../../../alignment-rs/crates/alignment-core" }
+
+[dev-dependencies]
+serde_json = "1"
+# The invariants check every candidate for soundness, and build logs by
+# playing a known tree out — two more crates that belong to other plugins.
+soundness-core = { path = "../../../soundness-rs/crates/soundness-core" }
+playout-core = { path = "../../../playout-rs/crates/playout-core" }

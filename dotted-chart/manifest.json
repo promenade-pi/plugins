@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.dotted-chart",
   "name": "Dotted Chart",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "author": "Promenade Team",
   "license": "MIT",
   "description": "A dotted chart of events over time: rows by case, activity, resource or object type; color by any of those; actual, relative or logical time; sortable rows. Ships as a worked example of the sandboxed third-party view boundary: opaque origin, no host DOM, no storage, data only through promenade.sql().",

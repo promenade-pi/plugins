@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.split-miner",
   "name": "Split Miner",
-  "version": "0.1.1",
-  "author": "István Koren",
+  "version": "0.1.2",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "Augusto, Conforti, Dumas, La Rosa and Polyvyanyy's Split Miner: an event log to a BPMN model in five steps — directly-follows graph and loops, concurrency, filtering, split gateways, join gateways. It is not restricted to block-structured models the way the Inductive Miner is, and it is guaranteed to produce deadlock-free ones, which is what makes it the accuracy-versus-simplicity benchmark other miners are measured against. The 2.0 variant reads concurrency from activities whose executions overlap in time rather than from interleaving, and can tell an inclusive choice from a parallel one.",
   "runtime": "wasm",
@@ -119,10 +119,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

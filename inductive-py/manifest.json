@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.inductive-py",
   "name": "Inductive Miner (pm4py)",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "author": "Promenade Team",
   "license": "MIT",
   "description": "Discovers a process tree with pm4py's inductive miner, and converts it to an accepting Petri net. Runs in Pyodide.",

@@ -1,0 +1,25 @@
+[workspace]
+members = ["crates/trace-clustering-core"]
+resolver = "2"
+
+[package]
+name = "promenade-trace-clustering"
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+description = "Trace clustering over trace profiles (Song, Günther & van der Aalst)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+trace-clustering-core = { path = "crates/trace-clustering-core" }
+wasm-bindgen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

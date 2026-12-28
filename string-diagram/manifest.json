@@ -1,0 +1,290 @@
+{
+  "manifestVersion": 1,
+  "id": "run.promenade.string-diagram",
+  "name": "String Diagrams",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Reduces a process model to its cospan-algebra signature — one generator per activity per context, recording which activity hands which typed object to which other activity, and nothing about the place, gateway, operator node or binding set that carried it. Object-centric Petri nets, Petri nets, process trees and BPMN all reduce by the same construction, so two models written in different notations can be compared directly. Equal signatures certify the same structure; an included signature certifies included behaviour.",
+  "runtime": "pyodide",
+  "entry": "plugin.py",
+  "pythonDeps": [],
+  "artifactTypes": [
+    {
+      "id": "CospanSignature",
+      "label": "Cospan Signature",
+      "shortLabel": "Σ",
+      "family": "model"
+    },
+    {
+      "id": "SignatureComparison",
+      "label": "Signature Comparison",
+      "shortLabel": "Σ Δ",
+      "family": "result"
+    }
+  ],
+  "actions": [
+    {
+      "id": "run.promenade.string-diagram.ocpn",
+      "label": "Extract cospan signature",
+      "description": "Reads an object-centric Petri net as the AND/OR graph of Definition 9 — places are choices, silent transitions are transparent routing — and reduces it to the finite set of generator cospans that is its signature. Variable arcs reach the generator as the leg constraint n >= 0.",
+      "entryPoint": "ocpn",
+      "memory": "medium",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "ObjectCentricPetriNet",
+          "required": true,
+          "label": "an Object-Centric Petri Net"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signature",
+          "type": "CospanSignature"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "title": "Resolution",
+            "description": "Full resolution is the signature Theorem 6's certificate is about: every activity in every context it can fire in. An activity shared across many object types has a context for each combination of its neighbours, so the count is exponential in the number of types and very wide nets refuse rather than hang. The typed-arity projection records only how many objects of each type each activity takes and returns; it stays small, and it is explicitly not the certificate.",
+            "enum": ["full", "projection"],
+            "enumLabels": ["Full (the certificate)", "Typed arity only (projection)"],
+            "default": "full"
+          },
+          "termini": {
+            "type": "string",
+            "title": "Objects that end here",
+            "description": "An object reaching a sink place leaves the model. Absorbed compares two models on their interior structure, which is what lets a Petri net and a process tree agree despite differing about termination. Explicit keeps the departure as a boundary leg on the last activity — the object-centric final marking. Compare two signatures extracted the same way.",
+            "enum": ["absorbed", "explicit"],
+            "enumLabels": ["Absorbed", "Explicit boundary legs"],
+            "default": "absorbed"
+          }
+        },
+        "required": ["resolution", "termini"]
+      }
+    },
+    {
+      "id": "run.promenade.string-diagram.petri",
+      "label": "Extract cospan signature",
+      "description": "Reads an accepting Petri net as an AND/OR graph and reduces it to its signature. This is the untyped specialisation of Corollary 4.1: the same construction with the single trivial object type.",
+      "entryPoint": "petri",
+      "memory": "medium",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "AcceptingPetriNet",
+          "required": true,
+          "label": "an accepting Petri net"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signature",
+          "type": "CospanSignature"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "title": "Resolution",
+            "description": "Full resolution is the signature Theorem 6's certificate is about: every activity in every context it can fire in. The typed-arity projection records only how many objects each activity takes and returns; it stays small on a net the full extraction refuses, and it is explicitly not the certificate.",
+            "enum": ["full", "projection"],
+            "enumLabels": ["Full (the certificate)", "Typed arity only (projection)"],
+            "default": "full"
+          },
+          "termini": {
+            "type": "string",
+            "title": "Objects that end here",
+            "description": "Absorbed compares two models on their interior structure. Explicit keeps an object's departure at a sink place as a boundary leg on the last activity. Compare two signatures extracted the same way.",
+            "enum": ["absorbed", "explicit"],
+            "enumLabels": ["Absorbed", "Explicit boundary legs"],
+            "default": "absorbed"
+          }
+        },
+        "required": ["resolution", "termini"]
+      }
+    },
+    {
+      "id": "run.promenade.string-diagram.tree",
+      "label": "Extract cospan signature",
+      "description": "Compiles a process tree into an AND/OR graph — operator nodes are mediators, silent leaves transparent — and reduces it to its signature. Sequence, exclusive choice, parallel, inclusive choice and loop are covered; the partially ordered operators are outside the paper's four notations and are refused by name.",
+      "entryPoint": "tree",
+      "memory": "medium",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "ProcessTree",
+          "required": true,
+          "label": "a process tree"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signature",
+          "type": "CospanSignature"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "title": "Resolution",
+            "description": "Full resolution is the signature Theorem 6's certificate is about. The typed-arity projection records only how many objects each activity takes and returns; it stays small on a tree the full extraction refuses, and it is explicitly not the certificate.",
+            "enum": ["full", "projection"],
+            "enumLabels": ["Full (the certificate)", "Typed arity only (projection)"],
+            "default": "full"
+          },
+          "termini": {
+            "type": "string",
+            "title": "Objects that end here",
+            "description": "Absorbed compares two models on their interior structure. Explicit keeps an object's departure at the end of the tree as a boundary leg on the last activity. Compare two signatures extracted the same way.",
+            "enum": ["absorbed", "explicit"],
+            "enumLabels": ["Absorbed", "Explicit boundary legs"],
+            "default": "absorbed"
+          }
+        },
+        "required": ["resolution", "termini"]
+      }
+    },
+    {
+      "id": "run.promenade.string-diagram.bpmn",
+      "label": "Extract cospan signature",
+      "description": "Reads a BPMN diagram as an AND/OR graph — tasks are activities, gateways are mediators, an inclusive gateway the exclusive choice over its non-empty parallel bindings — and reduces it to its signature. Start and end events are boundary, per the instance map of Section 4.4.",
+      "entryPoint": "bpmn",
+      "memory": "medium",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "Bpmn",
+          "required": true,
+          "label": "a BPMN diagram"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signature",
+          "type": "CospanSignature"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "boundaryEvents": {
+            "type": "string",
+            "title": "Start and end events",
+            "description": "The paper's instance map lists start and end events under the routing nodes, where a walk simply ends. The reference implementation released with the paper reads them as ordinary activities instead, on the grounds that BPMN's vocabulary genuinely differs from a Petri net's. Either way their generators are flagged as boundary and left out of a verdict, so the choice changes what the signature records rather than what a comparison concludes.",
+            "enum": ["mediator", "activity"],
+            "enumLabels": ["Boundary (Section 4.4)", "Activities (reference reading)"],
+            "default": "mediator"
+          },
+          "resolution": {
+            "type": "string",
+            "title": "Resolution",
+            "description": "Full resolution is the signature Theorem 6's certificate is about. The typed-arity projection records only how many objects each activity takes and returns; it stays small on a diagram the full extraction refuses, and it is explicitly not the certificate.",
+            "enum": ["full", "projection"],
+            "enumLabels": ["Full (the certificate)", "Typed arity only (projection)"],
+            "default": "full"
+          },
+          "termini": {
+            "type": "string",
+            "title": "Objects that end here",
+            "description": "Absorbed compares two models on their interior structure. Explicit keeps an object's departure at the end of the diagram as a boundary leg on the last activity. Compare two signatures extracted the same way.",
+            "enum": ["absorbed", "explicit"],
+            "enumLabels": ["Absorbed", "Explicit boundary legs"],
+            "default": "absorbed"
+          }
+        },
+        "required": ["boundaryEvents", "resolution", "termini"]
+      }
+    },
+    {
+      "id": "run.promenade.string-diagram.compare",
+      "label": "Compare signatures",
+      "description": "Compares two cospan signatures generator for generator. Equal means the two models have the same structure and admit the same traces (Theorem 6); contained means every trace of one is a trace of the other (Corollary 3.1), and the report names each generator the larger model adds. Because both sides are signatures, the two models need not be in the same notation.",
+      "entryPoint": "compare",
+      "memory": "low",
+      "inputs": [
+        {
+          "name": "baseline",
+          "type": "CospanSignature",
+          "required": true,
+          "label": "a baseline cospan signature"
+        },
+        {
+          "name": "candidate",
+          "type": "CospanSignature",
+          "required": true,
+          "label": "a candidate cospan signature"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "comparison",
+          "type": "SignatureComparison"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "run.promenade.string-diagram.signature",
+      "label": "Signature",
+      "kind": "sandboxed",
+      "entry": "signature-view.js",
+      "appliesTo": ["CospanSignature"]
+    },
+    {
+      "id": "run.promenade.string-diagram.comparison",
+      "label": "Certificate",
+      "kind": "sandboxed",
+      "entry": "comparison-view.js",
+      "appliesTo": ["SignatureComparison"]
+    }
+  ],
+  "consumes": [
+    "ObjectCentricPetriNet",
+    "AcceptingPetriNet",
+    "ProcessTree",
+    "Bpmn",
+    "CospanSignature",
+    "SignatureComparison"
+  ],
+  "authors": [
+    {
+      "name": "Promenade Team"
+    }
+  ],
+  "citation": {
+    "text": "Implements the construction of Antony R. Lee, Peter Tiňo and Iain B. Styles, \"String Diagrams for Process Mining\" (2026). Written from the paper; the authors' own proc-posets package is used as the differential oracle this plugin's invariant suite runs against, not as a dependency.",
+    "url": "https://arxiv.org/abs/2609.20478"
+  },
+  "keywords": [
+    "string diagram",
+    "cospan",
+    "signature",
+    "model comparison",
+    "equivalence",
+    "object-centric",
+    "petri net",
+    "process tree",
+    "bpmn",
+    "category theory"
+  ],
+  "readme": "README.md",
+  "docs": [
+    {
+      "path": "CHANGELOG.md",
+      "title": "Changelog"
+    }
+  ]
+}

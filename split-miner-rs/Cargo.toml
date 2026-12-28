@@ -6,7 +6,7 @@ resolver = "2"
 # `package.sh` find `pkg/` exactly where the other Promenade plugins put it.
 [package]
 name = "promenade-split-miner"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 license = "MIT"
 description = "Split Miner: event log to BPMN, with concurrency, filtering and split/join discovery"

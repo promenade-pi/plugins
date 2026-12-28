@@ -1,7 +1,7 @@
 # Promenade plugins
 
 Every analysis, miner and visualisation in [Promenade](https://github.com/promenade-pi/promenade)
-ships as a plugin — 52 of them in this repository. The app itself knows nothing
+ships as a plugin — 56 of them in this repository. The app itself knows nothing
 about process mining: it provides storage, typed artifacts, a scheduler and a
 sandbox, and everything else arrives from here.
 
@@ -22,7 +22,7 @@ A directory with a `manifest.json` declaring some combination of:
 - **artifact types** — new kinds of object other plugins can then consume. An
   artifact type declared here can be produced by one plugin and read by another.
 
-67 actions and 65 views across the 52 plugins.
+77 actions and 70 views across the 56 plugins.
 
 ## The four runtimes
 
@@ -68,6 +68,7 @@ in SQL, mine in Rust, and render in a view.
 - **[DECLARE](declare-rs/)** `wasm` — Declarative process mining: instead of a model you can walk through, a list of rules the process never broke — “every claim is eventually assessed”,…
 - **[Log Skeleton](log-skeleton-rs/)** `wasm` — The facts a log never broke: which activities always follow which, which never occur together, which occur equally often, and how many times each may…
 - **[OCPN Comparison](ocpn-compare/)** `pyodide` — Compares two Object-Centric Petri Nets per object type
+- **[String Diagrams](string-diagram/)** `pyodide` — Reduces a process model to its cospan-algebra signature — which activity hands which typed object to which other activity, with the place, gateway or operator node that carried it discarded — so that two models can be compared across notations. Equal signatures certify the same structure, contained signatures contained behaviour
 - **[OCEL Relation Gaps](relation-gap/)** `sql` `pyodide` `wasm` — Simulates and reconstructs missing event-object relations in an OCEL 2.0 log
 
 ### Transformation, generation & authoring

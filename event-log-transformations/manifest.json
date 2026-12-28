@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.event-log-transformations",
   "name": "Event Log Transformations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Compares two object-centric event logs. Reports strict equality across every relation, structural equivalence up to identifier and generated-type renaming (a bounded color-refinement bijection), reciprocal coverage percentages when they differ, and suspected automatic renames (case, whitespace or normalization differences — e.g. a SQLite export sanitizing a table name) on object-type, event-type and attribute names. The structural check is an explicitly bounded approximation, not a full graph-isomorphism decision.",
   "runtime": "pyodide",

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.interaction-atlas",
   "name": "Interaction Atlas",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "author": "István Koren",
   "license": "MIT",
   "description": "Object-centric visual analytics for when and how objects co-occur over their lifecycles. An upper-triangular atlas opens into a lifecycle-interaction tomogram with exact rectangular or lasso-bin selection, inversion, side-by-side remainder comparison, and source-bound lasso cohorts consumable by compatible views.",

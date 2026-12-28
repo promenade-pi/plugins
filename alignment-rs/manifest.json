@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.alignment",
   "name": "Conformance Checking",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "author": "Promenade Team",
   "license": "MIT",
   "description": "Replays a log against a Petri net two ways: alignments (the cheapest explanation of every trace variant, with fitness and escaping-edges precision) and token-based replay (a linear walk that attributes missing and remaining tokens to individual places).",

@@ -125,7 +125,13 @@ impl Work {
 }
 
 fn try_sequence(work: &mut Work) -> bool {
-    let ids: Vec<u32> = work.fragments.keys().copied().collect();
+    // Sorted, not hash order. Which fragment reduces first decides the order
+    // the blocks are built in, so iterating a `HashMap`'s keys made the same
+    // BPMN convert to a different — equivalent, but differently numbered —
+    // Petri net on every run. Ids come from node order (`id_of` above), so
+    // sorting them is a stable, meaningful order rather than an arbitrary one.
+    let mut ids: Vec<u32> = work.fragments.keys().copied().collect();
+    ids.sort_unstable();
     for a in ids {
         let outs = work.out_edges(a);
         if outs.len() != 1 {
@@ -168,7 +174,13 @@ fn try_sequence(work: &mut Work) -> bool {
 /// recognised, or every gateway with a tau/optional branch (an `xor(tau,
 /// A)`, extremely common in a mined tree) fails to reduce.
 fn try_gateway(work: &mut Work) -> bool {
-    let ids: Vec<u32> = work.fragments.keys().copied().collect();
+    // Sorted, not hash order. Which fragment reduces first decides the order
+    // the blocks are built in, so iterating a `HashMap`'s keys made the same
+    // BPMN convert to a different — equivalent, but differently numbered —
+    // Petri net on every run. Ids come from node order (`id_of` above), so
+    // sorting them is a stable, meaningful order rather than an arbitrary one.
+    let mut ids: Vec<u32> = work.fragments.keys().copied().collect();
+    ids.sort_unstable();
     for s in ids {
         let Some(k) = work.kinds.get(&s).copied() else { continue };
         if !k.is_gateway() {
@@ -289,7 +301,13 @@ fn chain_fragment(work: &Work, chain: &[u32]) -> Fragment {
 }
 
 fn try_loop(work: &mut Work) -> bool {
-    let ids: Vec<u32> = work.fragments.keys().copied().collect();
+    // Sorted, not hash order. Which fragment reduces first decides the order
+    // the blocks are built in, so iterating a `HashMap`'s keys made the same
+    // BPMN convert to a different — equivalent, but differently numbered —
+    // Petri net on every run. Ids come from node order (`id_of` above), so
+    // sorting them is a stable, meaningful order rather than an arbitrary one.
+    let mut ids: Vec<u32> = work.fragments.keys().copied().collect();
+    ids.sort_unstable();
     for m in ids {
         if work.kinds.get(&m).copied() != Some(NodeKind::ExclusiveGateway) {
             continue;
@@ -698,6 +716,50 @@ mod tests {
                 assert!(children.contains(&Fragment::Leaf(Some("C".into()))));
             }
             other => panic!("expected Xor, got {other:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod determinism_tests {
+    use super::*;
+    use crate::process_tree::{ProcessTreeNode, ProcessTreePayload};
+
+    /// The same input must give the same net, every time, in every process.
+    ///
+    /// This is not a style preference. The reduction used to iterate a
+    /// `HashMap`'s keys, so which region collapsed first depended on the
+    /// per-instance hash seed: the same process tree converted to a
+    /// differently-numbered net on every call. Everything downstream that
+    /// compares, caches or lays out a net was quietly at the mercy of that,
+    /// and a genetic miner scoring the same candidate twice got two answers.
+    #[test]
+    fn the_same_tree_always_converts_to_the_same_net() {
+        // A shape with several independent regions, which is what gives the
+        // reduction a choice of where to start.
+        let nodes = vec![
+            ProcessTreeNode { operator: Some("xor".into()), label: None, children: vec![1, 4, 7] },
+            ProcessTreeNode { operator: Some("loop".into()), label: None, children: vec![2, 3] },
+            ProcessTreeNode { operator: None, label: Some("a".into()), children: vec![] },
+            ProcessTreeNode { operator: None, label: Some("b".into()), children: vec![] },
+            ProcessTreeNode { operator: Some("parallel".into()), label: None, children: vec![5, 6] },
+            ProcessTreeNode { operator: None, label: Some("c".into()), children: vec![] },
+            ProcessTreeNode { operator: None, label: Some("d".into()), children: vec![] },
+            ProcessTreeNode { operator: Some("sequence".into()), label: None, children: vec![8, 9] },
+            ProcessTreeNode { operator: None, label: Some("e".into()), children: vec![] },
+            ProcessTreeNode { operator: None, label: Some("f".into()), children: vec![] },
+        ];
+        let tree = ProcessTreePayload { root: 0, nodes, activities: Vec::new() };
+
+        let convert = || {
+            let bpmn = crate::from_process_tree::from_process_tree(&tree).expect("BPMN");
+            let net = crate::to_petri_net::to_petri_net(&bpmn).expect("a net");
+            (net.labels, net.place_to_transition, net.transition_to_place, net.initial_marking, net.final_marking)
+        };
+
+        let first = convert();
+        for round in 1..25 {
+            assert_eq!(convert(), first, "conversion {round} differed from the first");
         }
     }
 }

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "run.promenade.bpmn",
   "name": "BPMN 2.0",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "license": "MIT",
   "description": "BPMN 2.0 support: convert a process tree or a Petri net to a BPMN diagram, convert a BPMN diagram back to a Petri net or process tree, replace inclusive OR-joins with equivalent exclusive/parallel gateways, import a BPMN 2.0 XML file, and a React Flow view with BPMN 2.0 XML export. Pure control-flow BPMN only (tasks, start/end events, exclusive/parallel/inclusive gateways, sequence flows) — no pools, lanes, message flows, sub-processes, or boundary events.",
   "apiVersion": "1",

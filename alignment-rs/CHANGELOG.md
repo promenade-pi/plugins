@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0
+
+No change to what this plugin does or produces. The algorithms — alignments,
+token-based replay, and the variant scan they both run on — moved into
+`crates/alignment-core`, leaving `src/lib.rs` as the wasm boundary.
+
+The reason is a second caller: the Evolutionary Tree Miner scores thousands of
+candidate models against a log, and "how well does this model explain this
+log" is exactly what an alignment answers. Reimplementing that search inside
+the miner would have meant two copies of it, drifting apart. All 23 tests
+moved with the code and pass unchanged, which is what makes this a move rather
+than a rewrite.
+
+`package.sh` now runs `cargo test --workspace`: with the tests in a member
+crate, a bare `cargo test` tests the root package only — and the root package
+is now the boundary, with no tests at all. A gate that runs zero tests passes
+every time.
+
+
 ## 0.3.1 — 2026-09-18
 
 - Corrected the `homepage` and `repository` URLs. The plugins live in one

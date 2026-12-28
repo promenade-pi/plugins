@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+Authorship corrected to the **Promenade Team**. This plugin implements a
+technique from the process-mining literature that ProM and pm4py also provide,
+so the package is the team's work rather than one person's. The paper it
+implements is credited in `citation`, unchanged.
+
 ## 0.1.1
 
 - A crash while *rendering* a view no longer leaves a blank panel. The boot

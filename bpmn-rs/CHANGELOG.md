@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.2
+
+**The same BPMN now always converts to the same Petri net.** It did not
+before: the block-structuring pass (`rpst.rs`) chose which region to reduce
+next by iterating a `HashMap`'s keys, and Rust seeds each map instance
+differently — so converting one process tree twice in the same session
+produced two different, equivalent, differently-numbered nets.
+
+Nothing was *wrong* with either net, which is why this survived: every
+conversion was correct, and 66 tests passed on both. What it broke is
+everything that compares one conversion to another — a cached layout, a diff
+between two runs, and, the case that found it, a genetic miner that scored the
+same candidate model twice and got two different answers.
+
+The reduction now walks its regions in id order, which comes from node order
+and is therefore stable. A regression test converts one tree 25 times and
+requires all 25 nets to be identical.
+
 ## 0.6.1 — 2026-09-17
 
 - **A loop at the root converts to a real workflow net.** The block-structured

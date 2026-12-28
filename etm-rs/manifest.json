@@ -1,0 +1,228 @@
+{
+  "manifestVersion": 1,
+  "id": "run.promenade.etm",
+  "name": "Evolutionary Tree Miner",
+  "version": "0.1.0",
+  "author": "Promenade Team",
+  "license": "MIT",
+  "description": "Every other miner builds a model out of the log by a fixed recipe, and each recipe contains one unstated opinion about what a good model is. This one searches instead: it breeds a population of process trees and scores each on replay fitness, precision, generalization and simplicity — with the weights left to you. Slower than a recipe, and the only miner here you can argue with.",
+  "runtime": "wasm",
+  "entry": "promenade_etm.js",
+  "wasm": "promenade_etm_bg.wasm",
+  "actions": [
+    {
+      "id": "run.promenade.etm.discover",
+      "label": "Evolutionary Tree Miner",
+      "description": "Searches for a process tree rather than constructing one. Starts from a population of candidates, scores each against the log on four quality dimensions, breeds the survivors, and returns the best tree it found. A process tree is sound by construction, so every candidate — and the result — is a sound workflow model.",
+      "memory": "high",
+      "agent": {
+        "whenToUse": "When the miners that construct a model give you one you disagree with, and you can say *how*: too permissive, too specific, too large. Those are the weights.",
+        "notFor": "A first look at a log. It is minutes where the Inductive Miner is milliseconds, and its answer is stochastic — use it when you already know what is wrong with the fast answer.",
+        "examples": [
+          "the defaults, then raise the precision weight if the model allows too much",
+          "a higher variant limit on a small log, where every variant can afford to be scored"
+        ]
+      },
+      "kernel": {
+        "class": "EtmScan",
+        "abi": "scan-finalize/1"
+      },
+      "inputs": [
+        {
+          "name": "log",
+          "type": "TraditionalEventLog",
+          "required": true,
+          "label": "a Traditional Event Log"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tree",
+          "type": "ProcessTree"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "generations": {
+            "type": "integer",
+            "title": "Generations",
+            "description": "How many rounds of breeding. The search stops early if it reaches the target score, and reports how many generations it actually ran — a run that used all of them was probably still climbing.",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 300,
+            "primary": true
+          },
+          "population": {
+            "type": "integer",
+            "title": "Population",
+            "description": "Candidates per generation. Larger searches more of the space per round and costs proportionally more; the total work is roughly population × generations.",
+            "default": 40,
+            "minimum": 4,
+            "maximum": 300
+          },
+          "variantLimit": {
+            "type": "integer",
+            "title": "Variants to score against",
+            "description": "The most frequent trace variants the candidates are scored on. This is the one number that decides whether a run takes seconds or minutes: every candidate is aligned against every one of them, every generation. What it leaves out is reported, not hidden.",
+            "default": 200,
+            "minimum": 5,
+            "maximum": 2000
+          },
+          "weightFitness": {
+            "type": "number",
+            "title": "Weight · replay fitness",
+            "description": "How much of the log the model can replay. Weighted far above the rest by default: a model that cannot replay the log is not a candidate, whatever else it scores.",
+            "default": 10,
+            "minimum": 0,
+            "maximum": 20,
+            "multipleOf": 0.5
+          },
+          "weightPrecision": {
+            "type": "number",
+            "title": "Weight · precision",
+            "description": "How little behaviour the model allows that the log never shows. Raise it when the model you got is a flower.",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 20,
+            "multipleOf": 0.5
+          },
+          "weightGeneralization": {
+            "type": "number",
+            "title": "Weight · generalization",
+            "description": "How well each part of the model is supported by repeated use. Raise it when the model looks like it memorised the log.",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 20,
+            "multipleOf": 0.5
+          },
+          "weightSimplicity": {
+            "type": "number",
+            "title": "Weight · simplicity",
+            "description": "How small the model is for what it has to express — duplicated activities and missing ones both count against it. Raise it when the model is unreadable.",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 20,
+            "multipleOf": 0.5
+          },
+          "mutation": {
+            "type": "number",
+            "title": "Mutation rate",
+            "description": "How often a child is randomly changed. Too low and the search stops exploring; too high and it stops converging.",
+            "default": 0.4,
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.05
+          },
+          "crossover": {
+            "type": "number",
+            "title": "Crossover rate",
+            "description": "How often a child comes from two parents rather than one.",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.05
+          },
+          "elitism": {
+            "type": "integer",
+            "title": "Elite carried over",
+            "description": "How many of the best survive each generation untouched. At least one, or the search can lose the best model it has found.",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 20
+          },
+          "tournament": {
+            "type": "integer",
+            "title": "Tournament size",
+            "description": "How many random candidates compete to become a parent. Larger means stronger selection pressure and a faster, narrower search.",
+            "default": 3,
+            "minimum": 2,
+            "maximum": 10
+          },
+          "tau": {
+            "type": "number",
+            "title": "Silent-step rate",
+            "description": "How often a new leaf is a silent step rather than an activity. Silent steps are what make a branch optional or a loop a plain repetition.",
+            "default": 0.15,
+            "minimum": 0,
+            "maximum": 0.8,
+            "multipleOf": 0.05
+          },
+          "maxNodes": {
+            "type": "integer",
+            "title": "Largest candidate",
+            "description": "Candidates above this many nodes are not scored. Bloat control: a genetic search grows trees forever if nothing charges for size.",
+            "default": 120,
+            "minimum": 5,
+            "maximum": 400
+          },
+          "target": {
+            "type": "number",
+            "title": "Stop at",
+            "description": "Stop as soon as the best weighted score reaches this. 1 means run every generation.",
+            "default": 1,
+            "minimum": 0.5,
+            "maximum": 1,
+            "multipleOf": 0.01
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "description": "The search is stochastic but reproducible: the same seed, log and parameters give the same model.",
+            "default": 42,
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "maxActivities": {
+            "type": "integer",
+            "title": "Activity limit",
+            "description": "Keeps only the most frequent activities.",
+            "default": 64,
+            "minimum": 2,
+            "maximum": 128
+          }
+        },
+        "required": [
+          "generations"
+        ]
+      }
+    }
+  ],
+  "consumes": [
+    "TraditionalEventLog"
+  ],
+  "recommends": [
+    "run.promenade.alignment",
+    "run.promenade.soundness"
+  ],
+  "authors": [
+    {
+      "name": "Promenade Team"
+    }
+  ],
+  "citation": {
+    "text": "Buijs, J.C.A.M., van Dongen, B.F. and van der Aalst, W.M.P. (2012). A genetic algorithm for discovering process trees. IEEE Congress on Evolutionary Computation (CEC), 1–8. Replay fitness and precision are computed by the conformance-checking plugin's own crate, so the numbers this miner optimises are the numbers the workspace later reports.",
+    "doi": "10.1109/CEC.2012.6256458",
+    "bibtex": "@inproceedings{buijs2012genetic,\n  title     = {A genetic algorithm for discovering process trees},\n  author    = {Buijs, Joos C. A. M. and van Dongen, Boudewijn F. and van der Aalst, Wil M. P.},\n  booktitle = {2012 IEEE Congress on Evolutionary Computation},\n  pages     = {1--8},\n  year      = {2012},\n  doi       = {10.1109/CEC.2012.6256458}\n}"
+  },
+  "keywords": [
+    "process-discovery",
+    "genetic-algorithm",
+    "process-tree",
+    "etm",
+    "fitness",
+    "precision",
+    "rust"
+  ],
+  "readme": "README.md",
+  "docs": [
+    {
+      "path": "docs/algorithm.md",
+      "title": "The search and the four dimensions"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Changelog"
+    }
+  ]
+}

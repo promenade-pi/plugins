@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "id": "run.promenade.net-reduce",
   "name": "Petri Net Reduction",
-  "version": "0.1.0",
-  "author": "István Koren",
+  "version": "0.1.1",
+  "author": "Promenade Team",
   "license": "MIT",
   "description": "Removes the scaffolding from an accepting Petri net without changing what it does. A converted or discovered net carries a place per sequence flow and a silent transition per gateway — structure the construction needed and the process does not. Reduction fuses it away, and the promise is exact: the reduced net produces the same sequences of activities, and accepts the same ones. That is checked on every build by enumerating both nets' languages with the play-out plugin.",
   "runtime": "wasm",
@@ -94,10 +94,7 @@
   ],
   "authors": [
     {
-      "name": "István Koren",
-      "email": "korenistvan@inf.elte.hu",
-      "affiliation": "ELTE University Budapest, Data Science and Engineering",
-      "orcid": "0000-0003-1350-6732"
+      "name": "Promenade Team"
     }
   ],
   "citation": {

@@ -1,0 +1,536 @@
+{
+  "manifestVersion": 1,
+  "id": "run.promenade.feature-extraction",
+  "name": "Feature Extraction",
+  "version": "0.1.1",
+  "author": "Promenade Team",
+  "license": "MIT",
+  "description": "Turns a log into a table a model can learn from: one row per case, per prefix, or per object, and one column per thing about it. The result is a real table — queryable, joinable, exportable, readable from the Python notebook — not a blob. Targets and a train/test split come with it, and a feature that would give the answer away is left out rather than quietly leaking it.",
+  "runtime": "pyodide",
+  "entry": "plugin.py",
+  "pythonDeps": [
+    "numpy",
+    "pandas"
+  ],
+  "artifactTypes": [
+    {
+      "id": "FeatureTable",
+      "label": "Feature Table",
+      "shortLabel": "FEAT",
+      "family": "result",
+      "table": {
+        "relations": [
+          {
+            "name": "features",
+            "description": "One row per subject — a case, a prefix of a case, or an object — and one column per feature.",
+            "open": true,
+            "columns": [
+              {
+                "name": "row_id",
+                "type": "bigint",
+                "required": true,
+                "description": "Position of this row, 0-based. A stable handle for a row whose subject id is not unique."
+              },
+              {
+                "name": "subject",
+                "type": "varchar",
+                "required": true,
+                "description": "What this row is about: a case id, or an object id."
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp",
+                "required": false,
+                "description": "When the subject's first event happened. Declared rather than left to the open columns so it is stored as a real timestamp instead of a large integer."
+              },
+              {
+                "name": "ended_at",
+                "type": "timestamp",
+                "required": false,
+                "description": "When the subject's last event happened. Absent when a target makes it the answer."
+              },
+              {
+                "name": "duration_secs",
+                "type": "double",
+                "required": false,
+                "description": "First to last event, in seconds. Declared so it is a DOUBLE in every table: a log whose durations happen to be whole seconds would otherwise infer an integer column, and two feature tables of two logs would disagree about the type of the same feature."
+              },
+              {
+                "name": "elapsed_secs",
+                "type": "double",
+                "required": false,
+                "description": "Seconds inside a prefix."
+              },
+              {
+                "name": "mean_gap_secs",
+                "type": "double",
+                "required": false,
+                "description": "Mean time between consecutive events."
+              },
+              {
+                "name": "max_gap_secs",
+                "type": "double",
+                "required": false,
+                "description": "The longest wait inside the subject."
+              },
+              {
+                "name": "target_duration_secs",
+                "type": "double",
+                "required": false,
+                "description": "Target: the case's duration in seconds."
+              },
+              {
+                "name": "target_remaining_secs",
+                "type": "double",
+                "required": false,
+                "description": "Target: seconds from the end of the prefix to the end of the case."
+              },
+              {
+                "name": "target_next_gap_secs",
+                "type": "double",
+                "required": false,
+                "description": "Target: seconds from the end of the prefix to the next event."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "run.promenade.feature-extraction.cases",
+      "label": "Extract case features",
+      "description": "One row per case: how long it took, how many events it had, how often it did each activity, and its case attributes. The table every case-level model starts from.",
+      "memory": "high",
+      "agent": {
+        "whenToUse": "To take a log out of process mining and into a model — outcome prediction, clustering in another tool, a regression on case duration.",
+        "notFor": "Answering a question about the process itself. A feature table is input to something else; if the question is which activities follow which, mine it instead.",
+        "examples": [
+          "the defaults, then read the table in the Python notebook",
+          "a case-duration target with a 70/30 split, to train a duration model"
+        ]
+      },
+      "entryPoint": "cases",
+      "inputs": [
+        {
+          "name": "log",
+          "type": "TraditionalEventLog",
+          "required": true,
+          "label": "a Traditional Event Log"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "type": "FeatureTable"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "activityCounts": {
+            "type": "boolean",
+            "title": "A column per activity",
+            "description": "How many times the case did each activity. The bulk of the signal in most logs, and the bulk of the columns.",
+            "default": true
+          },
+          "maxActivityColumns": {
+            "type": "integer",
+            "title": "Most activity columns",
+            "description": "Keeps the most frequent activities. A log with 300 activities otherwise produces 300 mostly-empty columns, which is a slower table and a worse model.",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 300
+          },
+          "timeFeatures": {
+            "type": "boolean",
+            "title": "Time features",
+            "description": "Duration, first and last timestamp, mean and longest gap between events, and the hour and weekday the case started.",
+            "default": true
+          },
+          "resourceFeatures": {
+            "type": "boolean",
+            "title": "Resource features",
+            "description": "How many distinct people worked on the case, and who did the first and last event. Needs a resource column.",
+            "default": false
+          },
+          "caseAttributes": {
+            "type": "boolean",
+            "title": "Case attributes",
+            "description": "One column per case attribute, keeping the recorded value — a number as a number, anything else as its text. Not one-hot encoded: the label is more useful in a table, and encoding it is one line wherever the model is trained.",
+            "default": true
+          },
+          "maxAttributeColumns": {
+            "type": "integer",
+            "title": "Most attribute columns",
+            "description": "Keeps the attributes present on the most cases.",
+            "default": 40,
+            "minimum": 0,
+            "maximum": 200
+          },
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "description": "The column a model would predict. Choosing case duration removes every time feature that already contains the answer — the table is built so that training on it means something.",
+            "enum": [
+              "none",
+              "case_duration"
+            ],
+            "enumLabels": [
+              "None — features only",
+              "Case duration (seconds)"
+            ],
+            "default": "none"
+          },
+          "trainFraction": {
+            "type": "number",
+            "title": "Training share",
+            "description": "Adds a train/test column with this share marked train. 0 leaves the column out. The assignment is by case id and a seed, so re-running gives the same split and two feature tables of the same log agree on it.",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 0.95,
+            "multipleOf": 0.05
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Split seed",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 99999,
+            "showWhen": [
+              {
+                "source": "param",
+                "param": "trainFraction",
+                "notEquals": 0
+              }
+            ]
+          },
+          "maxEvents": {
+            "type": "integer",
+            "title": "Event limit",
+            "description": "A ceiling on how many events are read. Reported as truncated when it bites.",
+            "default": 2000000,
+            "minimum": 1000,
+            "maximum": 5000000
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "run.promenade.feature-extraction.prefixes",
+      "label": "Extract prefix features",
+      "description": "One row per case, built from only its first few events, with a target taken from what happened next. This is the table predictive process monitoring is trained on: the features precede the answer, so a model learned on it can be used while a case is still running.",
+      "memory": "high",
+      "agent": {
+        "whenToUse": "To train next-activity or remaining-time prediction — anything that has to work on a case that has not finished.",
+        "notFor": "Describing finished cases; use case features for that."
+      },
+      "entryPoint": "prefixes",
+      "inputs": [
+        {
+          "name": "log",
+          "type": "TraditionalEventLog",
+          "required": true,
+          "label": "a Traditional Event Log"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "type": "FeatureTable"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "prefixLength": {
+            "type": "integer",
+            "title": "Prefix length",
+            "description": "How many events a row may see. Cases shorter than this are left out — a prefix that includes the whole case is not a prediction.",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 50,
+            "primary": true
+          },
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "description": "What a model trained on this table would predict, taken from the events the prefix cannot see.",
+            "enum": [
+              "next_activity",
+              "remaining_secs",
+              "next_gap_secs"
+            ],
+            "enumLabels": [
+              "The next activity",
+              "Remaining time (seconds)",
+              "Time to the next event (seconds)"
+            ],
+            "default": "next_activity"
+          },
+          "activityCounts": {
+            "type": "boolean",
+            "title": "A column per activity",
+            "description": "How many times the prefix did each activity.",
+            "default": true
+          },
+          "maxActivityColumns": {
+            "type": "integer",
+            "title": "Most activity columns",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 300
+          },
+          "positions": {
+            "type": "boolean",
+            "title": "A column per position",
+            "description": "The activity at each position of the prefix — the index encoding, which keeps the order the counts throw away.",
+            "default": true
+          },
+          "timeFeatures": {
+            "type": "boolean",
+            "title": "Time features",
+            "description": "Time elapsed inside the prefix, its gaps, and when the case started. Never anything after the prefix.",
+            "default": true
+          },
+          "resourceFeatures": {
+            "type": "boolean",
+            "title": "Resource features",
+            "default": false
+          },
+          "caseAttributes": {
+            "type": "boolean",
+            "title": "Case attributes",
+            "description": "Known when the case opened, so available to a running case.",
+            "default": true
+          },
+          "maxAttributeColumns": {
+            "type": "integer",
+            "title": "Most attribute columns",
+            "default": 40,
+            "minimum": 0,
+            "maximum": 200
+          },
+          "trainFraction": {
+            "type": "number",
+            "title": "Training share",
+            "default": 0.7,
+            "minimum": 0,
+            "maximum": 0.95,
+            "multipleOf": 0.05
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Split seed",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 99999,
+            "showWhen": [
+              {
+                "source": "param",
+                "param": "trainFraction",
+                "notEquals": 0
+              }
+            ]
+          },
+          "maxEvents": {
+            "type": "integer",
+            "title": "Event limit",
+            "default": 2000000,
+            "minimum": 1000,
+            "maximum": 5000000
+          }
+        },
+        "required": [
+          "prefixLength"
+        ]
+      }
+    },
+    {
+      "id": "run.promenade.feature-extraction.objects",
+      "label": "Extract object features",
+      "description": "One row per object of a chosen type: how many events touched it, over how long, which activities, and how many objects of each other type it is related to. The object-centric counterpart of case features, where the thing being described is an order or an item rather than a case.",
+      "memory": "high",
+      "agent": {
+        "whenToUse": "To model something about objects in an OCEL — which orders get cancelled, how long an item takes — where flattening to a case log would double-count events.",
+        "notFor": "Traditional logs; they have cases, not objects."
+      },
+      "entryPoint": "objects",
+      "inputs": [
+        {
+          "name": "log",
+          "type": "ObjectCentricEventLog",
+          "required": true,
+          "label": "an Object-Centric Event Log",
+          "requires": [
+            "objects"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "features",
+          "type": "FeatureTable"
+        }
+      ],
+      "params": {
+        "type": "object",
+        "properties": {
+          "objectType": {
+            "type": "string",
+            "title": "Object type",
+            "description": "Which objects the rows are about.",
+            "optionsFrom": {
+              "sql": "SELECT object_type AS value, COUNT(*) AS n FROM {object} WHERE object_type IS NOT NULL GROUP BY 1 ORDER BY n DESC, object_type",
+              "countField": "n",
+              "colorDomain": "objectType"
+            },
+            "defaultFromOptions": "first",
+            "primary": true
+          },
+          "activityCounts": {
+            "type": "boolean",
+            "title": "A column per activity",
+            "description": "How many events of each activity touched the object.",
+            "default": true
+          },
+          "maxActivityColumns": {
+            "type": "integer",
+            "title": "Most activity columns",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 300
+          },
+          "timeFeatures": {
+            "type": "boolean",
+            "title": "Time features",
+            "description": "The object's lifecycle: first and last event, how long between them, and the gaps.",
+            "default": true
+          },
+          "relatedObjects": {
+            "type": "boolean",
+            "title": "A column per related type",
+            "description": "How many distinct objects of each other type share an event with this one — the object-centric feature a flattened log cannot express.",
+            "default": true
+          },
+          "objectAttributes": {
+            "type": "boolean",
+            "title": "Object attributes",
+            "description": "One column per attribute of this object type, at its earliest recorded value.",
+            "default": true
+          },
+          "maxAttributeColumns": {
+            "type": "integer",
+            "title": "Most attribute columns",
+            "default": 40,
+            "minimum": 0,
+            "maximum": 200
+          },
+          "trainFraction": {
+            "type": "number",
+            "title": "Training share",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 0.95,
+            "multipleOf": 0.05
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Split seed",
+            "default": 1,
+            "minimum": 0,
+            "maximum": 99999,
+            "showWhen": [
+              {
+                "source": "param",
+                "param": "trainFraction",
+                "notEquals": 0
+              }
+            ]
+          },
+          "maxEvents": {
+            "type": "integer",
+            "title": "Event limit",
+            "default": 2000000,
+            "minimum": 1000,
+            "maximum": 5000000
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "run.promenade.feature-extraction.table",
+      "label": "Features",
+      "kind": "sandboxed",
+      "entry": "view/table.js",
+      "appliesTo": [
+        "FeatureTable"
+      ],
+      "primary": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string",
+            "title": "Order columns",
+            "enum": [
+              "declared",
+              "filled",
+              "name"
+            ],
+            "enumLabels": [
+              "As produced",
+              "Most filled first",
+              "By name"
+            ],
+            "default": "declared",
+            "cheap": true
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "consumes": [
+    "TraditionalEventLog",
+    "ObjectCentricEventLog",
+    "FeatureTable"
+  ],
+  "recommends": [
+    "run.promenade.trace-clustering"
+  ],
+  "authors": [
+    {
+      "name": "Promenade Team"
+    }
+  ],
+  "citation": {
+    "text": "Teinemaa, I., Dumas, M., La Rosa, M. and Maggi, F.M. (2019). Outcome-oriented predictive process monitoring: review and benchmark. ACM TKDD 13(2), 1–57 — the prefix and encoding scheme. Object features follow Berti, A., Herforth, J., Qafari, M.S. and van der Aalst, W.M.P. (2023). Graph-based feature extraction on object-centric event logs. Int. J. Data Science and Analytics.",
+    "doi": "10.1145/3301300",
+    "bibtex": "@article{teinemaa2019outcome,\n  title   = {Outcome-Oriented Predictive Process Monitoring: Review and Benchmark},\n  author  = {Teinemaa, Irene and Dumas, Marlon and La Rosa, Marcello and Maggi, Fabrizio Maria},\n  journal = {ACM Transactions on Knowledge Discovery from Data},\n  volume  = {13},\n  number  = {2},\n  pages   = {1--57},\n  year    = {2019},\n  doi     = {10.1145/3301300}\n}"
+  },
+  "keywords": [
+    "feature-extraction",
+    "machine-learning",
+    "predictive-monitoring",
+    "prefixes",
+    "train-test-split",
+    "object-centric"
+  ],
+  "readme": "README.md",
+  "docs": [
+    {
+      "path": "docs/features.md",
+      "title": "What each feature is"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "title": "Changelog"
+    }
+  ]
+}
