@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11
+
+Segments with the same duration now always get the same color. Ties used to
+be split at random to make four equally large groups, so identical durations
+could appear as both "fastest" and "slowest", differently on each load.
+
 ## 0.1.10
 
 User-facing text switched to American spelling — "colour" to "color",

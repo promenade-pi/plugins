@@ -116,7 +116,10 @@
       'SELECT entity_id, source_activity, target_activity, start_ms, end_ms, end_ms - start_ms AS duration_ms ' +
       'FROM ordered WHERE target_activity IS NOT NULL AND end_ms >= start_ms' + activityFilter + sharedEventFilter +
       '), sample AS (SELECT * FROM segments USING SAMPLE ' + limit + ' ROWS), classified AS (' +
-      'SELECT *, NTILE(4) OVER (ORDER BY duration_ms) AS performance_class FROM sample' +
+      // Quartile of the middle rank among equal durations. NTILE would split
+      // ties at random, coloring identical durations differently on each load.
+      'SELECT *, CAST(CEIL(4.0 * (RANK() OVER (ORDER BY duration_ms) - 1 + COUNT(*) OVER (PARTITION BY duration_ms) / 2.0)' +
+      ' / COUNT(*) OVER ()) AS INTEGER) AS performance_class FROM sample' +
       ') SELECT entity_id, source_activity, target_activity, start_ms, end_ms, duration_ms, performance_class FROM classified';
   }
 

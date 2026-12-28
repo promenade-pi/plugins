@@ -8,7 +8,7 @@ This makes temporary slowdowns, batching, queues, recovery behaviour and concept
 
 For a traditional event log, segments are consecutive timestamped events of a case. For an OCEL, they are consecutive timestamped events in an object's lifecycle. The Inspector offers a searchable multi-select for **Activities** on every log, and an additional **Object types** multi-select only for OCELs.
 
-The source query computes `LEAD(...)` per case/object, then samples individual segments before classifying the sample into four duration quartiles. The canvas shows the most frequent activity pairs as horizontal bands. It never replaces the spectrum by a per-band average.
+The source query computes `LEAD(...)` per case/object, then samples individual segments before classifying the sample into four duration quartiles. Equal durations always share a class, so a log with many identical durations may not use all four. The canvas shows the most frequent activity pairs as horizontal bands. It never replaces the spectrum by a per-band average.
 
 The Inspector's **Time range** uses Promenade's dual-handle calendar control. Its bounds are applied before the segment sample is selected, so a focused time period uses its own visual budget rather than a sparse remainder of a whole-log sample.
 
